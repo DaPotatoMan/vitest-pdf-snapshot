@@ -47,15 +47,15 @@
   },
   "dependencies": {
     "pdf-visual-diff": "^0.15.2",
-    "sanitize-filename": "^1.6.4"
+    "sanitize-filename": "^1.6.5"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^8.0.0",
-    "@types/node": "^25.5.2",
-    "bumpp": "^11.0.1",
+    "@antfu/eslint-config": "^10.0.0",
+    "@types/node": "^26.6.12",
+    "bumpp": "^12.3.0",
     "changelogen": "^0.6.2",
-    "eslint": "^10.1.0",
-    "typescript": "^7.0.2",
+    "eslint": "^10.17.0",
+    "typescript": "^7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

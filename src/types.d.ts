@@ -20,8 +20,12 @@ export interface PDFSnapshotOptions extends CompareOptions {
   name?: string
 }
 
-declare module 'vitest' {
-  interface Matchers<T = any> {
-    toMatchPDFSnapshot: (options?: PDFSnapshotOptions) => Promise<void>
+// Vitest's own `Matchers` has other type parameters in v5 than in v3 and v4, and every
+// declaration must repeat them. All versions copy the members of `Chai.Assertion`.
+declare global {
+  namespace Chai {
+    interface Assertion {
+      toMatchPDFSnapshot: (options?: PDFSnapshotOptions) => Promise<void>
+    }
   }
 }

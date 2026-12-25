@@ -8,7 +8,7 @@ export default defineConfig({
     copy: ['./src/types.d.ts'],
 
     dts: {
-      tsgo: true
+      generator: 'tsgo'
     }
   },
   lint: {
