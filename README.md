@@ -27,8 +27,8 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    setupFiles: ['./test/setup.ts'],
-  },
+    setupFiles: ['./test/setup.ts']
+  }
 })
 ```
 
@@ -48,7 +48,7 @@ it('renders an in-memory PDF', async () => {
   const pdf = await readFile('fixtures/invoice.pdf')
 
   await expect(pdf).toMatchPDFSnapshot({
-    name: 'invoices/invoice',
+    name: 'invoices/invoice'
   })
 })
 ```
@@ -60,7 +60,7 @@ Custom names are written without adding an extension. They may include directori
 ```ts
 await expect('fixtures/invoice.pdf').toMatchPDFSnapshot({
   // tests/__snapshots__/invoices/april.png
-  name: 'invoices/april',
+  name: 'invoices/april'
 })
 ```
 
@@ -94,7 +94,7 @@ In watch mode, you can also press `u`. When the update is accepted, the matcher 
 ```ts
 await expect('fixtures/invoice.pdf').toMatchPDFSnapshot({
   name: 'invoices/april',
-  tolerance: 0.01,
+  tolerance: 0.01
 })
 ```
 
