@@ -164,11 +164,11 @@ it('rejects options which can not be cloned, then keeps working', async () => {
 })
 
 it('lets the process finish its comparisons and then exit', { timeout: 15_000 }, () => {
-  const compare = pathToFileURL(path.resolve(__dirname, '../src/compare.ts')).href
+  const compare = pathToFileURL(path.resolve(__dirname, '../src/compare/index.ts')).href
   const script = `
-    import { comparePdf } from ${JSON.stringify(compare)}
+    import { PDFComparer } from ${JSON.stringify(compare)}
     const input = Buffer.from('${red.toString('base64')}', 'base64')
-    comparePdf({ input, cwd: ${JSON.stringify(__dirname)}, name: 'temp/exit', options: {} }).then(pass => console.log(pass))
+    PDFComparer.compare({ input, cwd: ${JSON.stringify(__dirname)}, name: 'temp/exit', options: {} }).then(pass => console.log(pass))
   `
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8', timeout: 10_000 })
 

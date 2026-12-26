@@ -5,7 +5,10 @@ export default defineConfig({
     '*': 'vp check --fix'
   },
   pack: {
-    entry: ['./src/index.ts', './src/worker.ts'],
+    entry: {
+      index: './src/index.ts',
+      worker: './src/compare/worker.ts'
+    },
 
     dts: {
       generator: 'tsgo',

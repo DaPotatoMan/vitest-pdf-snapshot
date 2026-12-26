@@ -11,7 +11,7 @@ const extension = path.extname(new URL(import.meta.url).pathname)
 const workerFile = new URL(`./worker${extension}`, import.meta.url)
 
 /** Runs comparisons in a limited number of reusable worker threads */
-export class ComparePool {
+class ComparePool {
   private limit = pLimit(this.concurrency)
   private idle = new Set<Worker>()
 
@@ -75,5 +75,23 @@ export class ComparePool {
     const worker = new Worker(workerFile, { execArgv: [] })
 
     return worker.on('error', () => {}).on('exit', () => this.idle.delete(worker))
+  }
+}
+
+export class PDFComparer {
+  /** Shared, so that all comparisons use the same threads */
+  private static pool = new ComparePool()
+
+  static async compare(task: CompareTask) {
+    const { logs, error, pass } = await this.pool.run(task)
+
+    // Keeps Vitest's `silent` and `onConsoleLog` working
+    for (const { level, text } of logs)
+      console[level](text)
+
+    if (error)
+      throw Object.assign(new Error(error.message), error)
+
+    return pass
   }
 }

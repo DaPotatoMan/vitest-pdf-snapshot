@@ -1,19 +1,8 @@
-import type { Buffer } from 'node:buffer'
-import type { CompareOptions } from 'pdf-visual-diff'
+import type { PDFInput, PDFSnapshotOptions } from './snapshot.ts'
 import { expect } from 'vitest'
-import { SnapshotContext } from './context.ts'
-import { PDFSnapshot } from './snapshot.ts'
+import { PDFSnapshot, SnapshotContext } from './snapshot.ts'
 
-export type PDFInput = string | Buffer
-
-export interface PDFSnapshotOptions extends CompareOptions {
-  /**
-   * Snapshot name without extension, required for a Buffer. Can include folders.
-   *
-   * @example `images/artifact` -> `__snapshots__/images/artifact.png`
-   */
-  name?: string
-}
+export type { PDFInput, PDFSnapshotOptions }
 
 // Augment Chai because the type parameters of Vitest's `Matchers` differ between versions.
 declare global {

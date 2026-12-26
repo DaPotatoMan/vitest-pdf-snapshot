@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { SnapshotContext } from '../src/context'
+import { SnapshotContext } from '../src/snapshot'
 
 import '../src/index'
 
