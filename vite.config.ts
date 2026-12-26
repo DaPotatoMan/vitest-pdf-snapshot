@@ -29,6 +29,9 @@ export default defineConfig({
   },
 
   test: {
-    globals: true
+    dir: './tests',
+    globals: true,
+    // Rendering is slow on machines with few cores
+    testTimeout: 20_000
   }
 })

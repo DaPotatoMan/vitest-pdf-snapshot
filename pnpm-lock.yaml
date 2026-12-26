@@ -31,6 +31,9 @@ importers:
       '@antfu/eslint-config':
         specifier: ^10.0.0
         version: 10.0.0(@typescript-eslint/typescript-estree@8.77.0(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@6.0.3))(@vue/compiler-sfc@3.5.41)(eslint@10.17.0(jiti@2.7.0))(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)(vitest@5.1.2)
+      '@napi-rs/canvas':
+        specifier: ^1.2.1
+        version: 1.2.1
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
