@@ -176,7 +176,7 @@ it('lets the process finish its comparisons and then exit', { timeout: 15_000 },
   expect(result.status).toBe(0)
 })
 
-it('compares on the main thread when maskRegions is set', async () => {
+it('applies maskRegions', async () => {
   const maskRegions = vi.fn(() => [
     {
       type: 'rectangle-mask',
@@ -192,7 +192,28 @@ it('compares on the main thread when maskRegions is set', async () => {
   await expect(blue).toMatchPDFSnapshot({ name: 'temp/masked', maskRegions })
 
   expect(maskRegions).toHaveBeenCalledWith(1)
-  expect(threads.comparisons).toBe(0)
+  expect(threads.comparisons).toBe(2)
+})
+
+it('accepts maskRegions without a result', async () => {
+  const maskRegions = (() => undefined) as any
+
+  await expect(red).toMatchPDFSnapshot({ name: 'temp/unmasked', maskRegions })
+  await expect(red).toMatchPDFSnapshot({ name: 'temp/unmasked' })
+})
+
+it('rejects when maskRegions fails, then keeps working', async () => {
+  const error = new TypeError('No regions')
+  const throws = () => {
+    throw error
+  }
+
+  await expect(expect(red).toMatchPDFSnapshot({ name: 'temp/mask-error', maskRegions: throws })).rejects.toBe(error)
+  await expect(expect(red).toMatchPDFSnapshot({
+    name: 'temp/mask-error',
+    maskRegions: (async () => []) as any
+  })).rejects.toThrow('could not be cloned')
+  await expect(red).toMatchPDFSnapshot({ name: 'temp/mask-error' })
 })
 
 it('rejects with the original error, then keeps working', async () => {

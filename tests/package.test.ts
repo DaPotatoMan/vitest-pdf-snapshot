@@ -73,6 +73,10 @@ beforeAll(() => {
       describe.concurrent('', () => {
         it('renders a path', ({ expect }) => expect(pdf).toMatchPDFSnapshot())
         it('renders a Buffer', ({ expect }) => expect(readFileSync(pdf)).toMatchPDFSnapshot({ name: 'invoice/default' }))
+        it('applies masks', ({ expect }) => expect(pdf).toMatchPDFSnapshot({
+          name: 'masked',
+          maskRegions: () => [{ type: 'rectangle-mask', x: 0, y: 0, width: 200, height: 200, color: 'Black' }]
+        }))
       })
     `
   }
@@ -104,6 +108,8 @@ it('works when installed from the packed tarball', { timeout: 120_000 }, () => {
   const baseline = fs.readFileSync(snapshot('invoice/default'))
   const mismatch = runTests('blue')
   expect(mismatch.status).toBe(1)
+  expect(fs.existsSync(snapshot('masked'))).toBe(true)
+  expect(fs.existsSync(snapshot('masked.new'))).toBe(false)
   expect(mismatch.output).toContain('Does not match with snapshot. Press u to update snapshots')
   expect(fs.readFileSync(snapshot('invoice/default'))).toEqual(baseline)
 

@@ -4,6 +4,7 @@ import { availableParallelism } from 'node:os'
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
 import pLimit from 'p-limit'
+import { MaskChannel } from './masks.ts'
 
 // `.ts` in src, `.mjs` in dist
 const extension = path.extname(new URL(import.meta.url).pathname)
@@ -23,18 +24,21 @@ export class ComparePool {
   }
 
   private async compare(task: CompareTask) {
+    const { maskRegions, ...options } = task.options
     const worker = this.take()
     const listeners = new AbortController()
+    const masks = new MaskChannel(maskRegions)
 
     try {
-      worker.postMessage(task)
+      worker.postMessage({ ...task, options, masks: masks.remote }, masks.transfer)
 
       // `once` also rejects on `error`
       const [result]: CompareResult[] = await Promise.race([
         once(worker, 'message', listeners),
         once(worker, 'exit', listeners).then(([code]) => {
           throw new Error(`PDF comparison worker exited unexpectedly with code ${code}`)
-        })
+        }),
+        masks.failed
       ])
 
       this.release(worker)
@@ -47,6 +51,7 @@ export class ComparePool {
     }
     finally {
       listeners.abort()
+      masks.close()
     }
   }
 

@@ -101,7 +101,6 @@ describe.concurrent('invoices', () => {
 - Each Vitest worker uses up to half of the CPU cores, with a maximum of 8 threads.
 - Vitest runs 5 concurrent tests at once by default. Raise [`maxConcurrency`](https://vitest.dev/config/#maxconcurrency) to use more threads.
 - Waiting for a free thread counts towards the test's timeout.
-- Comparisons with `maskRegions` run on the main thread, one after another.
 
 ## License
 

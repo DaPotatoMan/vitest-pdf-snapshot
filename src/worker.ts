@@ -1,8 +1,10 @@
 import type { CompareOptions } from 'pdf-visual-diff'
+import type { RemoteMasks } from './masks.ts'
 import { Buffer } from 'node:buffer'
 import { format } from 'node:util'
 import { parentPort } from 'node:worker_threads'
 import { comparePdfToSnapshot } from 'pdf-visual-diff'
+import { callMasks } from './masks.ts'
 
 const LEVELS = [
   'debug',
@@ -17,6 +19,7 @@ export interface CompareTask {
   cwd: string
   name: string
   options: CompareOptions
+  masks?: RemoteMasks
 }
 
 export interface CompareResult {
@@ -34,7 +37,7 @@ for (const level of LEVELS) {
   })
 }
 
-async function compare({ input, cwd, name, options }: CompareTask): Promise<CompareResult> {
+async function compare({ input, cwd, name, options, masks }: CompareTask): Promise<CompareResult> {
   logs = []
 
   try {
@@ -42,7 +45,12 @@ async function compare({ input, cwd, name, options }: CompareTask): Promise<Comp
     const pdf = typeof input === 'string'
       ? input
       : Buffer.from(input)
-    return { pass: await comparePdfToSnapshot(pdf, cwd, name, options), logs }
+    const pass = await comparePdfToSnapshot(pdf, cwd, name, {
+      ...options,
+      maskRegions: callMasks(masks)
+    })
+
+    return { pass, logs }
   }
   catch (error: any) {
     // Cloning an error drops `code`, and fails for some `pdfjs-dist` errors
