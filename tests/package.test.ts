@@ -54,7 +54,7 @@ beforeAll(() => {
   for (const file of ['package.json', 'pnpm-workspace.yaml', 'README.md'])
     fs.copyFileSync(path.join(root, file), path.join(staged, file))
 
-  setup(`pnpm exec vp pack --out-dir "${path.join(staged, 'dist')}"`, root)
+  setup(`pnpm exec tsdown --out-dir "${path.join(staged, 'dist')}"`, root)
   setup(`pnpm pack --config.ignore-scripts=true --out "${path.join(project, 'package.tgz')}"`, staged)
   fs.rmSync(staged, { recursive: true })
 
