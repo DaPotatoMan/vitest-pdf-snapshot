@@ -102,6 +102,17 @@ describe.concurrent('invoices', () => {
 - Vitest runs 5 concurrent tests at once by default. Raise [`maxConcurrency`](https://vitest.dev/config/#maxconcurrency) to use more threads.
 - Waiting for a free thread counts towards the test's timeout.
 
+### Benchmark
+
+Comparing 100 one-page invoices at once, with 8 worker threads on an Intel Core i7-14700KF:
+
+| Resolution | `pdf-visual-diff` | `vitest-pdf-snapshot` | Speedup |
+| --- | --- | --- | --- |
+| 144 DPI (default) | 49.6 s | 6.9 s | 7.2x |
+| 72 DPI | 7.2 s | 1.2 s | 5.8x |
+
+Both render and compare PDFs the same way, but `vitest-pdf-snapshot` spreads the work over threads. A single PDF takes about the same time with either. Thread startup is not included. Run `pnpm bench` to measure the 72 DPI cases yourself.
+
 ## License
 
 MIT

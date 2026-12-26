@@ -21,11 +21,12 @@ it.for([
   { name: '1 report with 10 pages', input: createReport({ pages: 10 }), count: 1 },
   { name: '1 report with 10 pages, masked', input: createReport({ pages: 10 }), count: 1, maskRegions: maskReport },
   { name: '12 invoices', input: createInvoice(), count: 12 },
-  { name: '12 invoices, masked', input: createInvoice(), count: 12, maskRegions: maskInvoice }
-])('$name', { timeout: 120_000 }, async ({ name, input, count, maskRegions }, { bench }) => {
+  { name: '12 invoices, masked', input: createInvoice(), count: 12, maskRegions: maskInvoice },
+  { name: '100 invoices', input: createInvoice(), count: 100, iterations: 3 }
+])('$name', { timeout: 120_000 }, async ({ name, input, count, maskRegions, iterations = 5 }, { bench }) => {
   const options: CompareOptions = { pdf2PngOptions, maskRegions }
-  const mainThread = () => comparePdfToSnapshot(input, cwd, name, options)
-  const workerThreads = () => PDFComparer.compare({ input, cwd, name, options })
+  const direct = () => comparePdfToSnapshot(input, cwd, name, options)
+  const threaded = () => PDFComparer.compare({ input, cwd, name, options })
 
   /** Starts all comparisons at once, like concurrent tests do */
   const run = (compare: () => Promise<boolean>) => async () => {
@@ -36,12 +37,12 @@ it.for([
   }
 
   // Creates the snapshot, then starts the threads
-  await mainThread()
-  await run(workerThreads)()
+  await direct()
+  await run(threaded)()
 
   await bench.compare(
-    bench('main thread', run(mainThread)),
-    bench('worker threads', run(workerThreads)),
-    { iterations: 5, time: 0, warmupIterations: 1, warmupTime: 0 }
+    bench('pdf-visual-diff', run(direct)),
+    bench('vitest-pdf-snapshot', run(threaded)),
+    { iterations, time: 0, warmupIterations: 1, warmupTime: 0 }
   )
 })
