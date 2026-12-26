@@ -9,7 +9,7 @@
   "homepage": "https://docs.page/dapotatoman/vitest-pdf-snapshot",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dapotatoman/vitest-pdf-snapshot.git"
+    "url": "git+https://github.com/DaPotatoMan/vitest-pdf-snapshot.git"
   },
   "bugs": {
     "url": "https://github.com/DaPotatoMan/vitest-pdf-snapshot/issues"
@@ -43,7 +43,7 @@
     "bench": "vitest bench --run --reporter=default",
     "check": "eslint . && tsc",
     "prepublishOnly": "npm run build",
-    "release": "npm run test && changelogen --release --patch && pnpm publish && git push --follow-tags"
+    "release": "pnpm check && pnpm test && changelogen --release --clean --push --no-github"
   },
   "peerDependencies": {
     "vitest": "^3.0.0 || ^4.0.0 || ^5.0.0"
