@@ -63,7 +63,7 @@ A missing snapshot fails the test in CI, so you can't forget to commit one. Use 
 To see why a test failed in CI, upload the images. For example, with GitHub Actions:
 
 ```yaml
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   if: failure()
   with:
     name: pdf-snapshots
