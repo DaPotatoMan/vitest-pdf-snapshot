@@ -53,7 +53,7 @@ export class MaskChannel {
 }
 
 /** Blocks the worker for every page, because `pdf-visual-diff` can't wait for a promise */
-export function callMasks(remote?: RemoteMasks): MaskRegions {
+export function proxyMasks(remote?: RemoteMasks): MaskRegions {
   if (!remote)
     return
 

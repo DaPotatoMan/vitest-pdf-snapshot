@@ -4,7 +4,7 @@ import { Buffer } from 'node:buffer'
 import { format } from 'node:util'
 import { parentPort } from 'node:worker_threads'
 import { comparePdfToSnapshot } from 'pdf-visual-diff'
-import { callMasks } from './masks.ts'
+import { proxyMasks } from './masks.ts'
 
 const LEVELS = [
   'debug',
@@ -19,6 +19,11 @@ export interface CompareTask {
   cwd: string
   name: string
   options: CompareOptions
+}
+
+/** What is sent to the worker. Functions can't be, so `masks` replaces `maskRegions` */
+export interface WorkerTask extends CompareTask {
+  options: Omit<CompareOptions, 'maskRegions'>
   masks?: RemoteMasks
 }
 
@@ -37,7 +42,7 @@ for (const level of LEVELS) {
   })
 }
 
-async function compare({ input, cwd, name, options, masks }: CompareTask): Promise<CompareResult> {
+async function compare({ input, cwd, name, options, masks }: WorkerTask): Promise<CompareResult> {
   logs = []
 
   try {
@@ -47,7 +52,7 @@ async function compare({ input, cwd, name, options, masks }: CompareTask): Promi
       : Buffer.from(input)
     const pass = await comparePdfToSnapshot(pdf, cwd, name, {
       ...options,
-      maskRegions: callMasks(masks)
+      maskRegions: proxyMasks(masks)
     })
 
     return { pass, logs }
@@ -69,6 +74,6 @@ async function compare({ input, cwd, name, options, masks }: CompareTask): Promi
   }
 }
 
-parentPort?.on('message', async (task: CompareTask) => {
+parentPort?.on('message', async (task: WorkerTask) => {
   return parentPort!.postMessage(await compare(task))
 })

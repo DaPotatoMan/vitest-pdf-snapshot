@@ -1,4 +1,4 @@
-import type { CompareResult, CompareTask } from './worker.ts'
+import type { CompareResult, CompareTask, WorkerTask } from './worker.ts'
 import { once } from 'node:events'
 import { availableParallelism } from 'node:os'
 import path from 'node:path'
@@ -28,9 +28,10 @@ class ComparePool {
     const worker = this.take()
     const listeners = new AbortController()
     const masks = new MaskChannel(maskRegions)
+    const workerTask: WorkerTask = { ...task, options, masks: masks.remote }
 
     try {
-      worker.postMessage({ ...task, options, masks: masks.remote }, masks.transfer)
+      worker.postMessage(workerTask, masks.transfer)
 
       // `once` also rejects on `error`
       const [result]: CompareResult[] = await Promise.race([
