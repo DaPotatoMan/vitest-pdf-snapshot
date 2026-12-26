@@ -1,0 +1,42 @@
+---
+title: Introduction
+description: Visual snapshot testing for PDFs in Vitest.
+---
+
+`vitest-pdf-snapshot` adds one matcher to Vitest. It renders your PDF to an image and compares it with a PNG snapshot stored beside the test:
+
+```ts
+await expect('fixtures/invoice.pdf').toMatchPDFSnapshot()
+```
+
+When the PDF changes, the test fails and you get an image that shows what is different:
+
+<Tabs>
+  <TabItem label="Diff" value="diff">
+    <Image src="/assets/diff.png" alt="The invoice in light gray, with the changed date and total in red" />
+  </TabItem>
+  <TabItem label="Snapshot" value="snapshot">
+    <Image src="/assets/snapshot.png" alt="The invoice in the snapshot, issued 2026-01-15 with a total of $1889" />
+  </TabItem>
+  <TabItem label="New PDF" value="new">
+    <Image src="/assets/new.png" alt="The new invoice, issued 2026-02-01 with a total of $1789" />
+  </TabItem>
+</Tabs>
+
+## Features
+
+- **Fast:** PDFs are compared in worker threads. [100 invoices take 6.9 s instead of 49.6 s](/guides/performance#benchmark).
+- **Works like Vitest snapshots:** created on the first run, updated with `--update`, and required in CI.
+- **Masks:** [cover dates, IDs and other content](/guides/masks) that changes on every run.
+- **Files and buffers:** test a PDF on disk, or one that your code just generated.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install the package and write your first test.
+  </Card>
+  <Card title="Options" icon="sliders" href="/options">
+    See everything the matcher accepts.
+  </Card>
+</CardGroup>

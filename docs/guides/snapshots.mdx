@@ -1,0 +1,71 @@
+---
+title: Snapshots
+description: How snapshots are named, reviewed and updated.
+---
+
+Each PDF has one PNG in a `__snapshots__` folder beside the test file. The pages of a PDF are stacked in one image.
+
+## Review a change
+
+When a PDF doesn't match, the test fails and two images are saved next to the snapshot:
+
+```text
+__snapshots__/
+├── invoice.png        the snapshot
+├── invoice.new.png    what the PDF looks like now
+└── invoice.diff.png   the differences, in red
+```
+
+Both are removed when the PDF matches again. You can keep them out of Git:
+
+```text
+# .gitignore
+**/__snapshots__/**/*.new.png
+**/__snapshots__/**/*.diff.png
+```
+
+## Accept a change
+
+Press `u` in watch mode, or run:
+
+```bash
+npx vitest run --update
+```
+
+## Names
+
+Without a `name`, the snapshot is named after the test and the PDF file, in lowercase:
+
+```ts
+describe('invoices', () => {
+  it('renders a discount', async () => {
+    // __snapshots__/invoices - renders a discount - discount.png
+    await expect('fixtures/discount.pdf').toMatchPDFSnapshot()
+  })
+})
+```
+
+Set `name` to choose your own. It can include folders, and is required for a `Buffer`:
+
+```ts
+// __snapshots__/invoices/discount.png
+await expect(pdf).toMatchPDFSnapshot({ name: 'invoices/discount' })
+```
+
+<Warning>
+  Names must be unique within a folder of tests. Two PDFs with the same name are compared with the same image.
+</Warning>
+
+## CI
+
+A missing snapshot fails the test in CI, so you can't forget to commit one. Use [`failOnMissingSnapshot`](/options#failonmissingsnapshot) to change this.
+
+To see why a test failed in CI, upload the images. For example, with GitHub Actions:
+
+```yaml
+- uses: actions/upload-artifact@v4
+  if: failure()
+  with:
+    name: pdf-snapshots
+    path: '**/__snapshots__/**/*.png'
+```

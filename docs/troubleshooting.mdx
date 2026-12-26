@@ -1,0 +1,41 @@
+---
+title: Troubleshooting
+description: Common errors and how to fix them.
+---
+
+## Invalid Chai property: toMatchPDFSnapshot
+
+The matcher isn't loaded. Import `vitest-pdf-snapshot` in a [setup file](/quickstart), and check that `setupFiles` points to it.
+
+## Snapshot is missing
+
+Snapshots aren't created in CI. Run the test on your machine and commit the new image.
+
+## Does not match with snapshot
+
+Open the `.diff.png` file in `__snapshots__` to see what changed:
+
+- **You expected the change:** [update the snapshot](/guides/snapshots#accept-a-change).
+- **A date or ID changed:** cover it with a [mask](/guides/masks).
+- **Only the edges of letters or shapes differ:** try a small [`tolerance`](/options#tolerance), such as `0.1`.
+- **It only fails in CI:** the PDF may render differently there. Create the snapshots in the same environment, for example in the same Docker image.
+
+## options.name must be provided for Buffer inputs
+
+A `Buffer` has no file name, so set a [`name`](/options#name).
+
+## `.not` cannot be used
+
+`.not.toMatchPDFSnapshot()` isn't supported, because a snapshot has nothing to compare with on the first run.
+
+## No password given
+
+Password-protected PDFs aren't supported. Remove the password before the test.
+
+## Test timed out
+
+Raise `testTimeout`, or [make the comparison faster](/guides/performance).
+
+## ENOENT with a long test name
+
+The snapshot is named after the test, and the path can become too long for your system. Set a shorter [`name`](/options#name).

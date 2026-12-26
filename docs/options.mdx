@@ -1,0 +1,57 @@
+---
+title: Options
+description: Everything that toMatchPDFSnapshot accepts.
+---
+
+```ts
+await expect(pdf).toMatchPDFSnapshot(options)
+```
+
+`pdf` is a `Buffer` or a file path. Relative paths start at the folder you run Vitest from. All options are optional, except `name` for a `Buffer`.
+
+## name
+
+<Property name="name" type="string">
+  Name of the snapshot, without an extension. Can include folders. Defaults to the names of the [test and PDF file](/guides/snapshots#names).
+</Property>
+
+## tolerance
+
+<Property name="tolerance" type="number">
+  How different the color of a pixel can be before it counts as changed, from `0` (default) to `1`. It isn't the share of pixels that can change: one changed pixel still fails the test.
+</Property>
+
+## maskRegions
+
+<Property name="maskRegions" type="(page: number) => RegionMask[] | undefined">
+  Returns the areas to cover on each page. See [Masks](/guides/masks).
+</Property>
+
+## pdf2PngOptions
+
+<Property name="pdf2PngOptions" type="{ dpi?: number }">
+  Resolution of the image. Defaults to `{ dpi: 144 }`. A lower value is [faster](/guides/performance#lower-the-resolution).
+</Property>
+
+## failOnMissingSnapshot
+
+<Property name="failOnMissingSnapshot" type="boolean">
+  Fails the test instead of creating a missing snapshot. Defaults to `true` in CI and `false` elsewhere. Ignored with `--update`.
+</Property>
+
+## Types
+
+```ts
+import type { PDFInput, PDFSnapshotOptions } from 'vitest-pdf-snapshot'
+```
+
+For example, to share options between tests:
+
+```ts
+const options: PDFSnapshotOptions = {
+  tolerance: 0.1,
+  pdf2PngOptions: { dpi: 72 }
+}
+
+await expect(pdf).toMatchPDFSnapshot({ ...options, name: 'invoice' })
+```

@@ -1,0 +1,85 @@
+---
+title: Quickstart
+description: Install the package and write your first PDF snapshot test.
+---
+
+You need Node 22.13 or newer, and Vitest 3, 4 or 5.
+
+<Steps>
+  <Step title="Install the package">
+    <Tabs groupId="package-manager">
+      <TabItem label="pnpm" value="pnpm">
+        ```bash
+        pnpm add -D vitest-pdf-snapshot
+        ```
+      </TabItem>
+      <TabItem label="npm" value="npm">
+        ```bash
+        npm install -D vitest-pdf-snapshot
+        ```
+      </TabItem>
+      <TabItem label="yarn" value="yarn">
+        ```bash
+        yarn add -D vitest-pdf-snapshot
+        ```
+      </TabItem>
+      <TabItem label="bun" value="bun">
+        ```bash
+        bun add -d vitest-pdf-snapshot
+        ```
+      </TabItem>
+    </Tabs>
+  </Step>
+  <Step title="Add the matcher">
+    Import the package in a [setup file](https://vitest.dev/config/#setupfiles):
+
+    ```ts
+    // tests/setup.ts
+    import 'vitest-pdf-snapshot'
+    ```
+
+    ```ts
+    // vitest.config.ts
+    import { defineConfig } from 'vitest/config'
+
+    export default defineConfig({
+      test: {
+        setupFiles: ['./tests/setup.ts']
+      }
+    })
+    ```
+
+    If you use TypeScript, make sure your `tsconfig.json` includes the setup file. It also adds the types.
+  </Step>
+  <Step title="Write a test">
+    Pass a file path, or a `Buffer` with a name:
+
+    ```ts
+    import { expect, it } from 'vitest'
+    import { createInvoice } from '../src/invoice'
+
+    it('renders a PDF file', async () => {
+      await expect('fixtures/invoice.pdf').toMatchPDFSnapshot()
+    })
+
+    it('renders a generated PDF', async () => {
+      const pdf = await createInvoice()
+
+      await expect(pdf).toMatchPDFSnapshot({ name: 'invoice' })
+    })
+    ```
+
+    <Warning>
+      Always `await` the matcher. Otherwise the test can end before the PDF is compared.
+    </Warning>
+  </Step>
+  <Step title="Run it">
+    ```bash
+    npx vitest
+    ```
+
+    The first run creates the images in `__snapshots__`. Check that they look right, then commit them.
+  </Step>
+</Steps>
+
+Next, learn how to [review and update snapshots](/guides/snapshots).

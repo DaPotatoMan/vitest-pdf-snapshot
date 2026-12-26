@@ -1,0 +1,66 @@
+---
+title: Performance
+description: Compare many PDFs at the same time.
+---
+
+PDFs are compared in worker threads, which are reused between tests. To compare several PDFs at once, run the tests in a file concurrently:
+
+```ts
+describe.concurrent('invoices', () => {
+  it('renders the first invoice', async ({ expect }) => {
+    await expect('fixtures/first.pdf').toMatchPDFSnapshot()
+  })
+
+  it('renders the second invoice', async ({ expect }) => {
+    await expect('fixtures/second.pdf').toMatchPDFSnapshot()
+  })
+})
+```
+
+<Info>
+  Use the `expect` from the test context in concurrent tests, as shown above. Vitest can't tell which test the global one belongs to.
+</Info>
+
+## Use all threads
+
+Each Vitest worker uses up to half of your CPU cores, with a maximum of 8 threads. Vitest only runs 5 concurrent tests at once by default, so raise the limit to use them all:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    maxConcurrency: 8,
+    testTimeout: 20_000
+  }
+})
+```
+
+Waiting for a free thread counts towards the timeout of a test, so raise `testTimeout` too if you have many PDFs.
+
+## Lower the resolution
+
+PDFs are rendered at 144 DPI. If you don't need to catch the smallest details, 72 DPI is several times faster:
+
+```ts
+await expect(pdf).toMatchPDFSnapshot({
+  name: 'invoice',
+  pdf2PngOptions: { dpi: 72 }
+})
+```
+
+This changes the size of the image, so [update the snapshot](/guides/snapshots#accept-a-change) afterwards.
+
+## Benchmark
+
+Comparing 100 one-page invoices at once, with 8 threads on an Intel Core i7-14700KF:
+
+| Resolution | `pdf-visual-diff` | `vitest-pdf-snapshot` | Speedup |
+| --- | --- | --- | --- |
+| 144 DPI (default) | 49.6 s | 6.9 s | 7.2x |
+| 72 DPI | 7.2 s | 1.2 s | 5.8x |
+
+Both render and compare PDFs the same way, but `vitest-pdf-snapshot` spreads the work over threads. A single PDF takes about the same time with either. Thread startup is not included.
+
+To measure the 72 DPI cases yourself, clone the repository and run `pnpm bench`.

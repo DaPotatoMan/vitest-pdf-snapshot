@@ -6,7 +6,7 @@
   "description": "A custom Vitest matcher for PDF visual regression testing with snapshot support",
   "author": "dapotatoman",
   "license": "MIT",
-  "homepage": "https://github.com/dapotatoman/vitest-pdf-snapshot#readme",
+  "homepage": "https://docs.page/dapotatoman/vitest-pdf-snapshot",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dapotatoman/vitest-pdf-snapshot.git"

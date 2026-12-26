@@ -1,0 +1,63 @@
+---
+title: Masks
+description: Cover dates, IDs and other content that changes on every run.
+---
+
+A mask covers part of a page with a solid color, in both the snapshot and the new image. Changes below it are ignored.
+
+```ts
+await expect(pdf).toMatchPDFSnapshot({
+  name: 'invoice',
+  maskRegions: () => [
+    {
+      type: 'rectangle-mask',
+      x: 880,
+      y: 148,
+      width: 220,
+      height: 40,
+      color: 'Gray'
+    }
+  ]
+})
+```
+
+<Image src="/assets/masked.png" alt="An invoice with a gray box over its date" caption="The date is covered, so it can change" />
+
+After you add or move a mask, [update the snapshot](/guides/snapshots#accept-a-change).
+
+## Find the position
+
+Positions are in pixels from the top left of the page. Open the snapshot in an image editor to read them.
+
+They depend on the resolution. At the default of 144 DPI, one PDF point is 2 pixels. At 72 DPI, one point is one pixel, so you can use the positions from your PDF code:
+
+```ts
+await expect(pdf).toMatchPDFSnapshot({
+  name: 'invoice',
+  pdf2PngOptions: { dpi: 72 },
+  maskRegions: () => [
+    { type: 'rectangle-mask', x: 440, y: 74, width: 110, height: 20, color: 'Gray' }
+  ]
+})
+```
+
+## Mask some pages
+
+The function is called once for each page, starting at 1. Return `undefined` or an empty array to leave a page as it is:
+
+```ts
+await expect(pdf).toMatchPDFSnapshot({
+  name: 'report',
+  maskRegions: page => page === 1 ? [coverDate] : undefined
+})
+```
+
+The function can't be `async`. Load what you need before you call the matcher.
+
+## Colors
+
+Use `Red`, `Green`, `Blue`, `Cyan`, `Magenta`, `Yellow`, `Black` or `Gray`.
+
+<Warning>
+  `White` is accepted, but it is transparent and covers nothing.
+</Warning>

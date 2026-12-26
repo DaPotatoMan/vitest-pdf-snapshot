@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.page/schema.json",
+  "name": "vitest-pdf-snapshot",
+  "description": "Visual snapshot testing for PDFs in Vitest",
+  "theme": {
+    "primaryLight": "#4D7C0F",
+    "primaryDark": "#A3E635"
+  },
+  "header": {
+    "links": [
+      {
+        "title": "npm",
+        "href": "https://www.npmjs.com/package/vitest-pdf-snapshot"
+      }
+    ]
+  },
+  "social": {
+    "github": "DaPotatoMan/vitest-pdf-snapshot"
+  },
+  "content": {
+    "zoomImages": true,
+    "automaticallyInferNextPrevious": true,
+    "showPageTitle": true
+  },
+  "sidebar": [
+    {
+      "group": "Getting started",
+      "icon": "rocket",
+      "pages": [
+        { "title": "Introduction", "href": "/" },
+        { "title": "Quickstart", "href": "/quickstart" }
+      ]
+    },
+    {
+      "group": "Guides",
+      "icon": "book",
+      "pages": [
+        { "title": "Snapshots", "href": "/guides/snapshots" },
+        { "title": "Masks", "href": "/guides/masks" },
+        { "title": "Performance", "href": "/guides/performance" }
+      ]
+    },
+    {
+      "group": "Reference",
+      "icon": "code",
+      "pages": [
+        { "title": "Options", "href": "/options" },
+        { "title": "Troubleshooting", "href": "/troubleshooting" }
+      ]
+    }
+  ]
+}
