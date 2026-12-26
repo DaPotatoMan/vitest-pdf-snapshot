@@ -21,7 +21,7 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm dlx @docs.page/cli@2 check --external-links warn
+      - run: npx @docs.page/cli@2 check --external-links warn
 
   test:
     name: test (${{ matrix.os }}, Node ${{ matrix.node }})
