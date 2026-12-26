@@ -1,6 +1,6 @@
 # vitest-pdf-snapshot
 
-A Vitest matcher for visual regression testing PDFs. It renders a PDF to an image and compares the result with a PNG snapshot stored beside the test.
+A Vitest matcher for visual regression testing PDFs. It renders a PDF to an image and compares it with a PNG snapshot stored beside the test.
 
 ## Install
 
@@ -8,18 +8,16 @@ A Vitest matcher for visual regression testing PDFs. It renders a PDF to an imag
 pnpm add -D vitest-pdf-snapshot
 ```
 
-`vitest` is a peer dependency and must already be installed in your project.
+Requires Node 22.13+ and Vitest 3, 4 or 5.
 
 ## Setup
 
-Register the matcher once from a Vitest setup file:
+Import the package from a Vitest [setup file](https://vitest.dev/config/#setupfiles):
 
 ```ts
 // test/setup.ts
 import 'vitest-pdf-snapshot'
 ```
-
-Add that file to Vitest's `setupFiles`:
 
 ```ts
 // vite.config.ts
@@ -34,7 +32,7 @@ export default defineConfig({
 
 ## Usage
 
-Pass either a path to a PDF or a `Buffer` to `toMatchPDFSnapshot`:
+Pass a file path or a `Buffer`:
 
 ```ts
 import { readFile } from 'node:fs/promises'
@@ -48,61 +46,62 @@ it('renders an in-memory PDF', async () => {
   const pdf = await readFile('fixtures/invoice.pdf')
 
   await expect(pdf).toMatchPDFSnapshot({
-    name: 'invoices/invoice'
+    name: 'invoices/april' // __snapshots__/invoices/april.png
   })
 })
 ```
 
-For a file path, the matcher derives the snapshot name from the test name and PDF filename. For a `Buffer`, `name` is required because there is no filename to derive one from.
+Snapshots are named after the test and the PDF file. A `Buffer` has no filename, so it needs a `name`.
 
-Custom names are written without adding an extension. They may include directories:
+`.not.toMatchPDFSnapshot()` is not supported.
 
-```ts
-await expect('fixtures/invoice.pdf').toMatchPDFSnapshot({
-  // tests/__snapshots__/invoices/april.png
-  name: 'invoices/april'
-})
-```
+## Snapshots
 
-## Snapshots and updates
+A missing snapshot is created on the first run, but fails the test in CI. Commit your snapshots, or change this with `failOnMissingSnapshot`.
 
-Snapshots are PNG files placed in a `__snapshots__` directory alongside the test file. A missing snapshot is created on the first successful run.
-
-When a PDF differs, the matcher leaves these artifacts to help inspect the change:
+When a PDF differs, the new image and a diff are saved next to the snapshot:
 
 ```text
-tests/
-├── invoice.test.ts
-└── __snapshots__/
-    ├── renders-the-invoice---invoice.png
-    ├── renders-the-invoice---invoice.new.png
-    └── renders-the-invoice---invoice.diff.png
+__snapshots__/
+├── renders the invoice - invoice.png
+├── renders the invoice - invoice.new.png
+└── renders the invoice - invoice.diff.png
 ```
 
-Review the `.new.png` and `.diff.png` files, then update snapshots with Vitest's update mode:
-
-```bash
-vitest --update
-```
-
-In watch mode, you can also press `u`. When the update is accepted, the matcher promotes the `.new.png` image to the baseline and removes the temporary `.new.png` and `.diff.png` files.
+To accept the changes, run `vitest --update` or press `u` in watch mode.
 
 ## Options
 
-`toMatchPDFSnapshot` accepts the comparison options provided by `pdf-visual-diff`, plus `name`:
+| Option | Description |
+| --- | --- |
+| `name` | Snapshot name without extension. Can include folders. |
+| `tolerance` | Allowed color difference per pixel, from `0` (default) to `1`. |
+| `failOnMissingSnapshot` | Fail instead of creating a missing snapshot. Defaults to `true` in CI. |
+| `pdf2PngOptions` | Rendering options, such as `{ dpi: 72 }`. |
+| `maskRegions` | Function returning the areas to cover on each page. |
+
+See [`pdf-visual-diff`](https://www.npmjs.com/package/pdf-visual-diff) for details.
+
+## Parallel comparisons
+
+PDFs are compared in worker threads, so concurrent tests in one file run in parallel:
 
 ```ts
-await expect('fixtures/invoice.pdf').toMatchPDFSnapshot({
-  name: 'invoices/april',
-  tolerance: 0.01
+describe.concurrent('invoices', () => {
+  it('renders the first invoice', async ({ expect }) => {
+    await expect('fixtures/first.pdf').toMatchPDFSnapshot()
+  })
+
+  it('renders the second invoice', async ({ expect }) => {
+    await expect('fixtures/second.pdf').toMatchPDFSnapshot()
+  })
 })
 ```
 
-Common comparison options include `tolerance`, `maskRegions`, `pdf2PngOptions`, and `failOnMissingSnapshot`. See [`pdf-visual-diff`](https://www.npmjs.com/package/pdf-visual-diff) for their full definitions.
-
-## Limitations
-
-- `.not.toMatchPDFSnapshot()` is not supported.
+- Each Vitest worker uses up to half of the CPU cores, with a maximum of 8 threads.
+- Vitest runs 5 concurrent tests at once by default. Raise [`maxConcurrency`](https://vitest.dev/config/#maxconcurrency) to use more threads.
+- Waiting for a free thread counts towards the test's timeout.
+- Comparisons with `maskRegions` run on the main thread, one after another.
 
 ## License
 

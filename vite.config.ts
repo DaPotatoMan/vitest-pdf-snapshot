@@ -5,7 +5,7 @@ export default defineConfig({
     '*': 'vp check --fix'
   },
   pack: {
-    copy: ['./src/types.d.ts'],
+    entry: ['./src/index.ts', './src/worker.ts'],
 
     dts: {
       generator: 'tsgo',

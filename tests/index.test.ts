@@ -1,8 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { getSnapshotName } from '../src/utils'
+import { SnapshotContext } from '../src/context'
 
-// Register PDF snapshot service
 import '../src/index'
 
 const pdf = path.resolve(__dirname, 'assets/sample.pdf')
@@ -32,19 +31,23 @@ it('throws for Buffer input without options.name', async () => {
 
 it('sanitizes and lowercases auto-generated names from path input', () => {
   const state = {
-    currentTestName: 'Group / A Test:Case'
+    currentTestName: 'Group / A Test:Case',
+    testPath: __filename,
+    snapshotState: {}
   } as any
 
-  const name = getSnapshotName(state, 'C:/tmp/Sample.File.pdf', {})
+  const { name } = new SnapshotContext(state, 'C:/tmp/Sample.File.pdf', {})
   expect(name).toBe('group - a test-case - sample.file')
 })
 
 it('throws for unsupported input types', () => {
   const state = {
-    currentTestName: 'unsupported'
+    currentTestName: 'unsupported',
+    testPath: __filename,
+    snapshotState: {}
   } as any
 
-  expect(() => getSnapshotName(state, 123 as any, {})).toThrow(
+  expect(() => new SnapshotContext(state, 123 as any, {})).toThrow(
     'Unsupported input was provided'
   )
 })

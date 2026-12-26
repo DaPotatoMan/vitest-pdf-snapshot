@@ -16,7 +16,7 @@
   },
   "exports": {
     ".": {
-      "types": "./src/types.d.ts",
+      "types": "./src/index.ts",
       "import": "./src/index.ts"
     }
   },
@@ -25,14 +25,17 @@
   ],
   "publishConfig": {
     "main": "./dist/index.mjs",
-    "types": "./dist/types.d.ts",
+    "types": "./dist/index.d.mts",
     "exports": {
       ".": {
-        "types": "./dist/types.d.ts",
+        "types": "./dist/index.d.mts",
         "import": "./dist/index.mjs"
       }
     },
     "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "vp pack",
@@ -43,10 +46,11 @@
     "release": "npm run test -- --run && changelogen --release --patch && pnpm publish && git push --follow-tags"
   },
   "peerDependencies": {
-    "vitest": "^3.0.0 || ^4.0.0"
+    "vitest": "^3.0.0 || ^4.0.0 || ^5.0.0"
   },
   "dependencies": {
-    "pdf-visual-diff": "^0.15.2",
+    "p-limit": "^7.3.3",
+    "pdf-visual-diff": "^0.16.0",
     "sanitize-filename": "^1.6.5"
   },
   "devDependencies": {
